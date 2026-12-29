@@ -89,10 +89,40 @@ test.describe('Lecture Train - sidebar focus', () => {
     const c1 = page.getByRole('button', { name: '1. Q1 Chapter 1' });
     const c2 = page.getByRole('button', { name: '2. Q1 Chapter 2' });
     const review = page.getByRole('button', { name: 'Review 1' });
+    const openSearch = page.getByRole('button', { name: 'Open search' });
+    const closeSearch = page.getByRole('button', { name: 'Close search' });
+    const search = page.getByRole('textbox', { name: 'Search chapters...' });
+
+    // Clicking the description should leave Space free to flip the card.
+    const description = page.getByRole('button', { name: /^Focus / });
+    await description.click();
+    await expect(description).toContainText('Show Less');
+    await page.keyboard.press('Space');
+    await expect(page.getByText('A1')).toBeVisible();
+    await expect(description).toContainText('Show Less');
+    await page.keyboard.press('Space');
+
+    // Keyboard activation keeps the header focused for the next toggle.
+    await description.focus();
+    await page.keyboard.press('Space');
+    await expect(description).toBeFocused();
+    await expect(description).not.toContainText('Show Less');
+    await page.keyboard.press('Enter');
+    await expect(description).toBeFocused();
+    await expect(description).toContainText('Show Less');
+
+    await openSearch.click();
+    await expect(search).toBeFocused();
+    await closeSearch.click();
+    await expect(search).toHaveCount(0);
+    await page.keyboard.press('Space');
+    await expect(page.getByText('A1', { exact: true })).toBeVisible();
 
     // With the mouse: still on the second question, not back at the first.
     await c2.click();
     await expect(page.getByText('Q1 Chapter 2', { exact: true })).toBeVisible();
+    await openSearch.click();
+    await closeSearch.click();
     await page.keyboard.press('ArrowRight');
     await expect(page.getByText('Q2 Chapter 2', { exact: true })).toBeVisible();
     await page.keyboard.press('Space');
@@ -149,5 +179,19 @@ test.describe('Lecture Train - sidebar focus', () => {
     await expect(page.getByText('Q1 Chapter 1', { exact: true })).toBeVisible();
     await page.keyboard.press('Space');
     await expect(page.getByText('A1')).toBeVisible();
+
+    // Opening still focuses the field. A keyboard close keeps the toggle focused.
+    await openSearch.focus();
+    await page.keyboard.press('Space');
+    await expect(search).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(review).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(closeSearch).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(openSearch).toBeFocused();
+    await expect(search).toHaveCount(0);
+    await page.keyboard.press('Space');
+    await expect(search).toBeFocused();
   });
 });

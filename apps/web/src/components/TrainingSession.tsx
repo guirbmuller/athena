@@ -293,6 +293,7 @@ const TrainingSessionContent = ({
           <Accordion
             title={lecture.title}
             description={lecture.description ?? undefined}
+            onHeaderClick={releaseFocus}
           />
         </div>
 
@@ -322,7 +323,10 @@ const TrainingSessionContent = ({
                 releaseFocus(event);
               }}
               isSearchOpen={isSearchOpen}
-              onSearchToggle={() => setIsSearchOpen(!isSearchOpen)}
+              onSearchToggle={(event) => {
+                setIsSearchOpen(!isSearchOpen);
+                if (isSearchOpen) releaseFocus(event);
+              }}
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
               getDisplayText={(chapter) => {

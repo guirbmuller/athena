@@ -11,6 +11,7 @@ interface AccordionProps {
   rightElement?: ReactNode;
   noShadow?: boolean;
   noPadding?: boolean;
+  onHeaderClick?: React.MouseEventHandler<HTMLDivElement>;
 }
 
 export const Accordion: React.FC<AccordionProps> = ({
@@ -21,6 +22,7 @@ export const Accordion: React.FC<AccordionProps> = ({
   rightElement,
   noShadow = false,
   noPadding = false,
+  onHeaderClick,
 }) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
@@ -37,7 +39,10 @@ export const Accordion: React.FC<AccordionProps> = ({
       <div
         role="button"
         tabIndex={0}
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={(event) => {
+          setIsOpen(!isOpen);
+          onHeaderClick?.(event);
+        }}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
